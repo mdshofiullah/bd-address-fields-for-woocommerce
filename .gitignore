@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build output and release archives
+build/
+dist/
+*.zip
+*.tar.gz
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*~
+
+# Logs and local config
+*.log
+.env
+.env.*
+!.env.example
+
+# Tooling caches
+.phpcs-cache
+.phpunit.result.cache
+phpcs.xml
+!phpcs.xml.dist
+phpunit.xml
+!phpunit.xml.dist
+
+# Compiled translations are generated from the .pot file
+languages/*.mo

@@ -1,0 +1,23 @@
+# Files that belong in the Git repository but must NOT ship in the
+# WordPress.org plugin package. Used by wp dist-archive and by the
+# 10up/action-wordpress-plugin-deploy GitHub Action.
+
+/.git
+/.github
+/.gitignore
+/.distignore
+/.wordpress-org
+/node_modules
+/vendor
+/tests
+/bin
+README.md
+CHANGELOG.md
+composer.json
+composer.lock
+package.json
+package-lock.json
+phpcs.xml.dist
+phpunit.xml.dist
+*.zip
+.DS_Store
