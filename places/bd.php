@@ -48,11 +48,11 @@ $bdaf_places['BD'] = array(
 	// Barishal.
 	'BD-06' => array(
 		'Agailjhara',
-		'Airport',
 		'Babuganj',
 		'Bakerganj',
 		'Banaripara',
-		'Bandar',
+		'Barisal Sadar',
+		'Biman Bandor',
 		'Gournadi',
 		'Hizla',
 		'Kawnia',
@@ -64,7 +64,7 @@ $bdaf_places['BD'] = array(
 	),
 	// Bhola.
 	'BD-07' => array(
-		'Bhola',
+		'Bhola Sadar',
 		'Borhanuddin',
 		'Char Fasson',
 		'Dakshin Aicha',
@@ -103,7 +103,7 @@ $bdaf_places['BD'] = array(
 	),
 	// Chandpur.
 	'BD-09' => array(
-		'Chandpur',
+		'Chandpur Sadar',
 		'Faridganj',
 		'Haimchar',
 		'Hajiganj',
@@ -133,6 +133,7 @@ $bdaf_places['BD'] = array(
 		'Chandanaish',
 		'Chandgaon',
 		'Chawkbazar',
+		'Chattogram Railway',
 		'Double Mooring',
 		'EPZ',
 		'Fatikchhari',
@@ -160,6 +161,7 @@ $bdaf_places['BD'] = array(
 		'Alamdanga',
 		'Chuadanga Sadar',
 		'Damurhuda',
+		'Darshana',
 		'Jibannagar',
 	),
 	// Cox's Bazar.
@@ -169,6 +171,7 @@ $bdaf_places['BD'] = array(
 		'Eidgaon',
 		'Kutubdia',
 		'Maheshkhali',
+		'Matamuhuri',
 		'Pekua',
 		'Ramu',
 		'Teknaf',
@@ -177,10 +180,12 @@ $bdaf_places['BD'] = array(
 	// Cumilla.
 	'BD-08' => array(
 		'Barura',
+		'Bangra Bazar',
 		'Brahmanpara',
 		'Burichang',
 		'Chandina',
 		'Chauddagram',
+		'Cumilla Sadar',
 		'Daudkandi Model',
 		'Debidwar',
 		'Homna',
@@ -214,6 +219,7 @@ $bdaf_places['BD'] = array(
 		'Dohar',
 		'Gandaria',
 		'Gulshan',
+		'Hatirjheel',
 		'Hazaribagh',
 		'Jatrabari',
 		'Kadamtoli',
@@ -247,7 +253,7 @@ $bdaf_places['BD'] = array(
 		'Tejgaon',
 		'Tejgaon Industrial Area',
 		'Turag',
-		'Uttara Model',
+		'Uttara East',
 		'Uttara West',
 		'Uttarkhan',
 		'Vatara',
@@ -260,6 +266,7 @@ $bdaf_places['BD'] = array(
 		'Birganj',
 		'Bochaganj',
 		'Chirirbandar',
+		'Dinajpur Sadar',
 		'Ghoraghat',
 		'Hakimpur',
 		'Kaharole',
@@ -275,6 +282,7 @@ $bdaf_places['BD'] = array(
 		'Bhanga',
 		'Boalmari',
 		'Charbhadrasan',
+		// 'Faridpur Sadar',
 		'Kotwali',
 		'Madhukhali',
 		'Nagarkanda',
@@ -288,7 +296,7 @@ $bdaf_places['BD'] = array(
 		'Feni Model',
 		'Fulgazi',
 		'Parshuram',
-		'Sonagazi',
+		'Sonagazi Model',
 	),
 	// Gaibandha.
 	'BD-19' => array(
@@ -304,22 +312,21 @@ $bdaf_places['BD'] = array(
 	'BD-18' => array(
 		'Bason',
 		'Gacha',
-		'Joydebpur',
+		'Gazipur Sadar',
 		'Kaliakoir',
 		'Kaliganj',
 		'Kapasia',
 		'Kashimpur',
 		'Konabari',
 		'Pubail',
-		'Sadar',
 		'Sreepur',
-		'Tongi',
+		// 'Tongi',
 		'Tongi East',
 		'Tongi West',
 	),
 	// Gopalganj.
 	'BD-17' => array(
-		'Gopalganj',
+		'Gopalganj Sadar',
 		'Kashiani',
 		'Kotalipara',
 		'Muksudpur',
@@ -327,7 +334,7 @@ $bdaf_places['BD'] = array(
 	),
 	// Habiganj.
 	'BD-20' => array(
-		'Ajmiriganj',
+		'Ajmeriganj',
 		'Bahubal',
 		'Baniachang',
 		'Chunarughat',
@@ -343,7 +350,7 @@ $bdaf_places['BD'] = array(
 		'Bakshiganj',
 		'Dewanganj',
 		'Islampur',
-		'Jamalpur',
+		'Jamalpur Sadar',
 		'Madarganj',
 		'Melandaha',
 		'Sarishabari',
@@ -356,7 +363,7 @@ $bdaf_places['BD'] = array(
 		'Chaugachha',
 		'Jhikargachha',
 		'Keshabpur',
-		'Kotwali',
+		'Kotwali Model',
 		'Manirampur',
 		'Sharsha',
 	),
@@ -370,7 +377,7 @@ $bdaf_places['BD'] = array(
 	// Jhenaidah.
 	'BD-23' => array(
 		'Harinakunda',
-		'Jhenaidah',
+		'Jhenaidah Sadar',
 		'Kaliganj',
 		'Kotchandpur',
 		'Maheshpur',
@@ -379,7 +386,7 @@ $bdaf_places['BD'] = array(
 	// Joypurhat.
 	'BD-24' => array(
 		'Akkelpur',
-		'Joypurhat',
+		'Joypurhat Sadar',
 		'Kalai',
 		'Khetlal',
 		'Panchbibi',
@@ -500,7 +507,7 @@ $bdaf_places['BD'] = array(
 	// Meherpur.
 	'BD-39' => array(
 		'Gangni',
-		'Meherpur',
+		'Meherpur Sadar',
 		'Mujibnagar',
 	),
 	// Moulvibazar.
@@ -531,7 +538,7 @@ $bdaf_places['BD'] = array(
 		'Gouripur',
 		'Haluaghat',
 		'Ishwarganj',
-		'Kotwali',
+		'Mymensingh Sadar',
 		'Muktagacha',
 		'Nandail',
 		'Pagla',
@@ -622,7 +629,7 @@ $bdaf_places['BD'] = array(
 		'Senbagh',
 		'Sonaimuri',
 		'Subarnachar',
-		'Sudharam',
+		'Sudharam Model',
 	),
 	// Pabna.
 	'BD-49' => array(
@@ -679,15 +686,21 @@ $bdaf_places['BD'] = array(
 	'BD-54' => array(
 		'Bagha',
 		'Bagmara',
+		'Belpukur',
 		'Boalia Model',
+		'Chandrima',
 		'Charghat',
 		'Durgapur',
 		'Godagari',
+		'Kashiadanga',
+		'Katakhali',
+		'Kornohar',
 		'Mohanpur',
 		'Motihar',
 		'Paba',
 		'Puthia',
 		'Rajpara',
+		'Rajshahi Sadar',
 		'Shah Makhdum',
 		'Tanore',
 	),
@@ -729,7 +742,7 @@ $bdaf_places['BD'] = array(
 		'Kalaroa',
 		'Kaliganj',
 		'Patkelghata',
-		'Satkhira',
+		'Satkhira Sadar',
 		'Shyamnagar',
 		'Tala',
 	),
@@ -794,7 +807,7 @@ $bdaf_places['BD'] = array(
 		'Jaintiapur',
 		'Jalalabad',
 		'Kanaighat',
-		'Kotwali',
+		'Kotwali Model',
 		'Moglabazar',
 		'Osmaninagar',
 		'Shah Paran',
