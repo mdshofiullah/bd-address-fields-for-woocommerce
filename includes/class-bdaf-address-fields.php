@@ -1,6 +1,6 @@
 <?php
 /**
- * District and thana address fields for the WooCommerce checkout.
+ * District and thana fields on the classic checkout, My Account and cart.
  *
  * @package BD_Address_Fields
  * @since   1.0.0
@@ -9,26 +9,12 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers Bangladesh districts as WooCommerce states and renders the
- * dependent thana field.
+ * Adapts WooCommerce's address fields for Bangladesh. Other countries keep
+ * WooCommerce's own labels, order and values.
  *
  * @since 1.0.0
  */
 class BDAF_Address_Fields {
-
-	/**
-	 * Place data keyed by country code.
-	 *
-	 * @var array
-	 */
-	private $places = array();
-
-	/**
-	 * Allowed country codes for the store.
-	 *
-	 * @var array|null
-	 */
-	private $allowed_countries = null;
 
 	/**
 	 * Registers hooks.
@@ -36,437 +22,334 @@ class BDAF_Address_Fields {
 	 * @since 1.0.0
 	 */
 	public function __construct() {
-		add_filter( 'woocommerce_states', array( $this, 'register_states' ) );
-		add_filter( 'woocommerce_billing_fields', array( $this, 'set_billing_field_type' ) );
-		add_filter( 'woocommerce_shipping_fields', array( $this, 'set_shipping_field_type' ) );
-		add_filter( 'woocommerce_form_field_city', array( $this, 'render_city_field' ), 10, 4 );
-		add_filter( 'woocommerce_form_field_state', array( $this, 'relabel_district_prompt' ), 10, 2 );
-		add_filter( 'woocommerce_default_address_fields', array( $this, 'adjust_address_fields' ) );
+		add_filter( 'woocommerce_states', array( $this, 'correct_state_names' ) );
+		add_filter( 'woocommerce_get_country_locale', array( $this, 'adjust_locale' ) );
+		add_filter( 'woocommerce_billing_fields', array( $this, 'billing_fields' ), 20, 2 );
+		add_filter( 'woocommerce_shipping_fields', array( $this, 'shipping_fields' ), 20, 2 );
+		add_filter( 'woocommerce_form_field_state', array( $this, 'localise_state_options' ), 10, 4 );
+		add_filter( 'woocommerce_get_script_data', array( $this, 'localise_script_states' ), 10, 2 );
+		add_filter( 'woocommerce_customer_default_location_array', array( $this, 'clear_default_district' ) );
+		add_filter( 'woocommerce_formatted_address_replacements', array( $this, 'localise_formatted_address' ), 10, 2 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-
-		foreach ( array( 'billing_state', 'shipping_state', 'billing_city', 'shipping_city' ) as $input ) {
-			add_filter( 'default_checkout_' . $input, array( $this, 'clear_prefilled_value' ), 10, 2 );
-		}
 	}
 
 	/**
-	 * Merges the district list into WooCommerce states.
+	 * Corrects five English district names in WooCommerce core.
 	 *
-	 * WooCommerce core already ships a Bangladesh district list using the same
-	 * BD-xx codes. The names bundled here replace the core labels so corrected
-	 * spellings are shown. Only labels change and the codes are untouched, so
-	 * existing shipping zones and saved orders are unaffected.
+	 * Only the exact core spelling is replaced, so names translated by a
+	 * language pack stay translated. Codes never change, so shipping zones and
+	 * saved orders are unaffected.
 	 *
-	 * Return false from the bdaf_override_core_states filter to keep the core
-	 * labels instead.
-	 *
-	 * @since 1.0.0
+	 * @since 1.1.0
 	 * @param array $states Registered states.
 	 * @return array
 	 */
-	public function register_states( $states ) {
-		global $bdaf_states;
+	public function correct_state_names( $states ) {
+		if ( empty( $states['BD'] ) || ! apply_filters( 'bdaf_override_core_states', true ) ) {
+			return $states;
+		}
 
-		$override = (bool) apply_filters( 'bdaf_override_core_states', true );
+		$core = array(
+			'BD-15' => 'Faridpur ',
+			'BD-25' => 'Jhalokati',
+			'BD-33' => 'Manikganj ',
+			'BD-41' => 'Netrakona',
+			'BD-45' => 'Nawabganj',
+		);
 
-		foreach ( $this->get_allowed_countries() as $code => $country ) {
-			$file = $this->get_path() . 'states/' . strtolower( $code ) . '.php';
+		$districts = BDAF_Data::districts();
 
-			if ( ! file_exists( $file ) ) {
-				continue;
+		foreach ( $core as $code => $name ) {
+			if ( isset( $states['BD'][ $code ] ) && $states['BD'][ $code ] === $name ) {
+				$states['BD'][ $code ] = $districts[ $code ][0];
 			}
-
-			if ( isset( $states[ $code ] ) && ! $override ) {
-				continue;
-			}
-
-			$bdaf_states = array();
-
-			require $file;
-
-			if ( empty( $bdaf_states[ $code ] ) ) {
-				continue;
-			}
-
-			$states[ $code ] = isset( $states[ $code ] )
-				? array_merge( $states[ $code ], $bdaf_states[ $code ] )
-				: $bdaf_states[ $code ];
 		}
 
 		return $states;
 	}
 
 	/**
-	 * Switches the billing city field to the custom dropdown type.
+	 * Sets labels, order and postcode visibility for Bangladesh only. The block
+	 * checkout reads the same locale.
 	 *
-	 * @since 1.0.0
-	 * @param array $fields Billing fields.
+	 * @since 1.1.0
+	 * @param array $locale Locale rules by country.
 	 * @return array
 	 */
-	public function set_billing_field_type( $fields ) {
-		if ( isset( $fields['billing_city'] ) ) {
-			$fields['billing_city']['type'] = 'city';
+	public function adjust_locale( $locale ) {
+		$rules = array(
+			'state' => array(
+				'label'       => BDAF_Data::text( 'district' ),
+				'placeholder' => BDAF_Data::text( 'select_district' ),
+			),
+			'city'  => array(
+				'label' => BDAF_Data::text( 'thana' ),
+			),
+		);
+
+		if ( 'after' === get_option( 'bdaf_field_order', 'before' ) ) {
+			// WooCommerce puts the street address at 50 and 60.
+			$rules['state']['priority'] = 68;
+			$rules['city']['priority']  = 70;
+		} else {
+			$rules['state']['priority'] = 46;
+			$rules['city']['priority']  = 48;
 		}
 
-		if ( isset( $fields['billing_state'] ) ) {
-			$fields['billing_state']['placeholder'] = $this->district_placeholder();
+		if ( BDAF_Data::enabled( 'hide_postcode', false ) ) {
+			$rules['postcode'] = array(
+				'required' => false,
+				'hidden'   => true,
+			);
 		}
 
-		return $fields;
+		$locale['BD'] = array_replace_recursive( isset( $locale['BD'] ) ? $locale['BD'] : array(), $rules );
+
+		return $locale;
 	}
 
 	/**
-	 * Switches the shipping city field to the custom dropdown type.
+	 * Turns the billing city into a dropdown.
 	 *
-	 * @since 1.0.0
-	 * @param array $fields Shipping fields.
+	 * @since 1.1.0
+	 * @param array  $fields  Billing fields.
+	 * @param string $country Country the fields are for.
 	 * @return array
 	 */
-	public function set_shipping_field_type( $fields ) {
-		if ( isset( $fields['shipping_city'] ) ) {
-			$fields['shipping_city']['type'] = 'city';
-		}
-
-		if ( isset( $fields['shipping_state'] ) ) {
-			$fields['shipping_state']['placeholder'] = $this->district_placeholder();
-		}
-
-		return $fields;
+	public function billing_fields( $fields, $country = '' ) {
+		return $this->city_dropdown( $fields, 'billing', $country );
 	}
 
 	/**
-	 * Keeps the district field directly above the thana field and gives both a
-	 * prompt rather than an empty label.
+	 * Turns the shipping city into a dropdown.
 	 *
-	 * @since 1.0.0
-	 * @param array $fields Default address fields.
+	 * @since 1.1.0
+	 * @param array  $fields  Shipping fields.
+	 * @param string $country Country the fields are for.
 	 * @return array
 	 */
-	public function adjust_address_fields( $fields ) {
-		if ( isset( $fields['state'] ) ) {
-			$fields['state']['priority']    = 48;
-			$fields['state']['placeholder'] = $this->district_placeholder();
-		}
-
-		if ( isset( $fields['city'] ) ) {
-			$fields['city']['priority']    = 49;
-			$fields['city']['placeholder'] = $this->thana_prompt();
-		}
-
-		return $fields;
+	public function shipping_fields( $fields, $country = '' ) {
+		return $this->city_dropdown( $fields, 'shipping', $country );
 	}
 
 	/**
-	 * Clears a district or thana value that WooCommerce prefilled from the
-	 * store base address or IP geolocation, so both dropdowns open on their
-	 * prompt instead of a guessed area.
+	 * Renders the thana list on the server so the form works before scripts run.
 	 *
-	 * A value the customer saved themselves is left alone, so returning
-	 * customers keep their own address. Return false from the
-	 * bdaf_clear_prefilled_address filter to keep WooCommerce's guess.
-	 *
-	 * @since 1.0.0
-	 * @param string $value Prefilled value.
-	 * @param string $input Field key, for example billing_state.
-	 * @return string
+	 * @since 1.1.0
+	 * @param array  $fields  Address fields.
+	 * @param string $type    billing or shipping.
+	 * @param string $country Country the fields are for.
+	 * @return array
 	 */
-	public function clear_prefilled_value( $value, $input ) {
-		if ( '' === $value || ! apply_filters( 'bdaf_clear_prefilled_address', true, $input ) ) {
-			return $value;
+	private function city_dropdown( $fields, $type, $country ) {
+		$key = $type . '_city';
+
+		if ( 'BD' !== $country || ! isset( $fields[ $key ] ) || ! did_action( 'wp' ) || ! WC()->customer ) {
+			return $fields;
 		}
 
-		if ( is_user_logged_in() ) {
-			$saved = get_user_meta( get_current_user_id(), $input, true );
+		if ( ! is_checkout() && ! is_account_page() ) {
+			return $fields;
+		}
 
-			if ( ! empty( $saved ) ) {
-				return $value;
+		$district = $this->field_value( $type . '_state' );
+		$saved    = $this->field_value( $key );
+		$thanas   = BDAF_Data::sorted_thanas();
+		$language = BDAF_Data::language();
+		$options  = array();
+
+		if ( isset( $thanas[ $district ] ) ) {
+			foreach ( $thanas[ $district ] as $english => $bangla ) {
+				$options[ $english ] = BDAF_Data::label( $english, $bangla, $language );
 			}
 		}
 
-		return '';
-	}
+		$fields[ $key ]['type']    = 'select';
+		$fields[ $key ]['options'] = array( '' => BDAF_Data::text( $options ? 'select_thana' : 'select_first' ) ) + $options;
 
-	/**
-	 * Replaces the generic empty option in the district dropdown with a
-	 * clearer prompt. WooCommerce hardcodes that label, so it is swapped here
-	 * rather than passed in through the field arguments.
-	 *
-	 * @since 1.0.0
-	 * @param string $field Rendered field markup.
-	 * @param string $key   Field key.
-	 * @return string
-	 */
-	public function relabel_district_prompt( $field, $key ) {
-		$targets = array( 'billing_state', 'shipping_state', 'calc_shipping_state' );
+		$fields[ $key ]['input_class'][] = 'bdaf-thana';
 
-		if ( ! in_array( $key, $targets, true ) || false === strpos( $field, '<option value="">' ) ) {
-			return $field;
+		/*
+		 * A thana saved before this plugin, or under an older spelling. The
+		 * script maps it to the current name, or keeps it as an extra choice.
+		 */
+		if ( '' !== $saved && ! isset( $options[ $saved ] ) ) {
+			$fields[ $key ]['custom_attributes']['data-bdaf-saved'] = $saved;
+			$fields[ $key ]['options'][ $saved ]                    = $saved;
 		}
 
-		$replacement = preg_replace(
-			'#<option value="">.*?</option>#s',
-			'<option value="">' . esc_html( $this->district_placeholder() ) . '</option>',
-			$field,
-			1
-		);
-
-		return is_string( $replacement ) ? $replacement : $field;
+		return $fields;
 	}
 
 	/**
-	 * Prompt shown when no district has been chosen.
+	 * Reads the value WooCommerce is about to show in a field.
 	 *
-	 * @since 1.0.0
+	 * My Account shows the saved address, while the checkout shows the session,
+	 * and the two can differ.
+	 *
+	 * @since 1.1.0
+	 * @param string $key Field key.
 	 * @return string
 	 */
-	private function district_placeholder() {
-		return __( 'Please select district', 'bd-address-fields-for-woocommerce' );
+	private function field_value( $key ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Redisplays a form WooCommerce handles.
+		if ( is_checkout() || ! empty( $_POST[ $key ] ) ) {
+			return (string) WC()->checkout()->get_value( $key );
+		}
+
+		return (string) get_user_meta( get_current_user_id(), $key, true );
 	}
 
 	/**
-	 * Prompt shown in the thana field before a district is chosen.
+	 * Shows the chosen language and enabled districts in the district dropdown.
 	 *
-	 * @since 1.0.0
-	 * @return string
-	 */
-	private function thana_prompt() {
-		return __( 'Please select district first', 'bd-address-fields-for-woocommerce' );
-	}
-
-	/**
-	 * Prompt shown in the thana field once a district is chosen.
-	 *
-	 * @since 1.0.0
-	 * @return string
-	 */
-	private function thana_placeholder() {
-		return __( 'Please select thana', 'bd-address-fields-for-woocommerce' );
-	}
-
-	/**
-	 * Renders the thana field as a dropdown when place data is available, and
-	 * as a text input otherwise.
-	 *
-	 * @since 1.0.0
-	 * @param string $field Generated markup, replaced here.
+	 * @since 1.1.0
+	 * @param string $field Field markup.
 	 * @param string $key   Field key.
 	 * @param array  $args  Field arguments.
 	 * @param string $value Current value.
 	 * @return string
 	 */
-	public function render_city_field( $field, $key, $args, $value ) {
-		$is_billing = ( 'billing_city' === $key );
-		$after      = empty( $args['clear'] ) ? '' : '<div class="clear"></div>';
-		$required   = '';
-
-		if ( ! empty( $args['required'] ) ) {
-			$args['class'][] = 'validate-required';
-			$required        = ' <abbr class="required" title="' . esc_attr__( 'required', 'bd-address-fields-for-woocommerce' ) . '">*</abbr>';
+	public function localise_state_options( $field, $key, $args = array(), $value = '' ) {
+		if ( false === strpos( $field, 'value="BD-' ) ) {
+			return $field;
 		}
 
-		if ( ! empty( $args['validate'] ) ) {
-			foreach ( $args['validate'] as $rule ) {
-				$args['class'][] = 'validate-' . $rule;
-			}
+		$options = '<option value="">' . esc_html( BDAF_Data::text( 'select_district' ) ) . '</option>';
+
+		foreach ( BDAF_Data::district_labels() as $code => $label ) {
+			$options .= '<option value="' . esc_attr( $code ) . '"' . selected( $value, $code, false ) . '>' . esc_html( $label ) . '</option>';
 		}
 
-		$attributes = array();
+		$result = preg_replace_callback(
+			'#(<select[^>]*>).*(</select>)#s',
+			static function ( $parts ) use ( $options ) {
+				return $parts[1] . $options . $parts[2];
+			},
+			$field,
+			1
+		);
 
-		if ( ! empty( $args['custom_attributes'] ) && is_array( $args['custom_attributes'] ) ) {
-			foreach ( $args['custom_attributes'] as $name => $attribute_value ) {
-				$attributes[] = esc_attr( $name ) . '="' . esc_attr( $attribute_value ) . '"';
-			}
-		}
-
-		$attributes = implode( ' ', $attributes );
-
-		$field = '<p class="form-row ' . esc_attr( implode( ' ', $args['class'] ) ) . '" id="' . esc_attr( $args['id'] ) . '_field">';
-
-		if ( ! empty( $args['label'] ) ) {
-			$field .= '<label for="' . esc_attr( $args['id'] ) . '" class="' . esc_attr( implode( ' ', $args['label_class'] ) ) . '">' . wp_kses_post( $args['label'] ) . $required . '</label>';
-		}
-
-		$country = WC()->checkout->get_value( $is_billing ? 'billing_country' : 'shipping_country' );
-
-		/*
-		 * The country value is not always resolved on the first render, which
-		 * would otherwise fall through to a plain text input. Single country
-		 * stores can safely assume their own country.
-		 */
-		if ( empty( $country ) ) {
-			$allowed = $this->get_allowed_countries();
-
-			if ( 1 === count( $allowed ) ) {
-				$country = key( $allowed );
-			}
-		}
-
-		$district = WC()->checkout->get_value( $is_billing ? 'billing_state' : 'shipping_state' );
-		$places   = $this->get_places( $country );
-
-		if ( ! is_array( $places ) ) {
-			$field .= '<input type="text" class="input-text ' . esc_attr( implode( ' ', $args['input_class'] ) ) . '" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr( $args['placeholder'] ) . '" name="' . esc_attr( $key ) . '" id="' . esc_attr( $args['id'] ) . '" ' . $attributes . ' />';
-
-			return $this->close_field( $field, $args, $after );
-		}
-
-		$options = ( $district && isset( $places[ $district ] ) ) ? (array) $places[ $district ] : array();
-		$prompt  = empty( $options ) ? $this->thana_prompt() : $this->thana_placeholder();
-
-		$field .= '<select name="' . esc_attr( $key ) . '" id="' . esc_attr( $args['id'] ) . '" class="city_select ' . esc_attr( implode( ' ', $args['input_class'] ) ) . '" ' . $attributes . ' data-placeholder="' . esc_attr( $prompt ) . '">';
-
-		$field .= '<option value="">' . esc_html( $prompt ) . '</option>';
-
-		foreach ( $options as $name ) {
-			if ( is_array( $name ) ) {
-				continue;
-			}
-
-			$field .= '<option value="' . esc_attr( $name ) . '"' . selected( $value, $name, false ) . '>' . esc_html( $name ) . '</option>';
-		}
-
-		$field .= '</select>';
-
-		return $this->close_field( $field, $args, $after );
+		return is_string( $result ) ? $result : $field;
 	}
 
 	/**
-	 * Appends the description and closing markup to a field.
+	 * Gives WooCommerce's country script the same district list.
 	 *
-	 * @since 1.0.0
-	 * @param string $field Field markup so far.
-	 * @param array  $args  Field arguments.
-	 * @param string $after Trailing markup.
-	 * @return string
-	 */
-	private function close_field( $field, $args, $after ) {
-		if ( ! empty( $args['description'] ) ) {
-			$field .= '<span class="description">' . esc_html( $args['description'] ) . '</span>';
-		}
-
-		return $field . '</p>' . $after;
-	}
-
-	/**
-	 * Returns place data for one country, or for every allowed country.
-	 *
-	 * @since 1.0.0
-	 * @param string|null $country_code Country code, or null for all.
+	 * @since 1.1.0
+	 * @param array|false $params Script parameters.
+	 * @param string      $handle Script handle.
 	 * @return array|false
 	 */
-	public function get_places( $country_code = null ) {
-		if ( empty( $this->places ) ) {
-			$this->load_places();
+	public function localise_script_states( $params, $handle ) {
+		if ( 'wc-country-select' !== $handle || is_admin() || empty( $params['countries'] ) ) {
+			return $params;
 		}
 
-		if ( is_null( $country_code ) ) {
-			return $this->places;
+		$countries = json_decode( $params['countries'], true );
+
+		if ( ! empty( $countries['BD'] ) ) {
+			$countries['BD']     = BDAF_Data::district_labels();
+			$params['countries'] = wp_json_encode( $countries, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES );
 		}
 
-		return isset( $this->places[ $country_code ] ) ? $this->places[ $country_code ] : false;
+		return $params;
 	}
 
 	/**
-	 * Loads place data files for the allowed countries.
+	 * Stops WooCommerce from guessing the customer's district.
 	 *
-	 * @since 1.0.0
-	 * @return void
-	 */
-	private function load_places() {
-		global $bdaf_places;
-
-		$bdaf_places = array();
-
-		foreach ( $this->get_allowed_countries() as $code => $country ) {
-			$file = $this->get_path() . 'places/' . strtolower( $code ) . '.php';
-
-			if ( ! isset( $bdaf_places[ $code ] ) && file_exists( $file ) ) {
-				require $file;
-			}
-		}
-
-		$this->places = is_array( $bdaf_places ) ? $bdaf_places : array();
-	}
-
-	/**
-	 * Returns the countries the store sells or ships to.
+	 * The guess comes from the shop address or IP location. Clearing it at the
+	 * source, before a customer session exists, means a district the customer
+	 * picks is never lost.
 	 *
-	 * @since 1.0.0
+	 * @since 1.1.0
+	 * @param array $location Country and state.
 	 * @return array
 	 */
-	private function get_allowed_countries() {
-		if ( is_null( $this->allowed_countries ) ) {
-			$this->allowed_countries = array_merge(
-				WC()->countries->get_allowed_countries(),
-				WC()->countries->get_shipping_countries()
-			);
+	public function clear_default_district( $location ) {
+		if ( ! isset( $location['country'] ) || 'BD' !== $location['country'] || ! BDAF_Data::enabled( 'clear_default', true ) ) {
+			return $location;
 		}
 
-		return $this->allowed_countries;
+		if ( apply_filters( 'bdaf_clear_prefilled_address', true, 'billing_state' ) ) {
+			$location['state'] = '';
+		}
+
+		return $location;
 	}
 
 	/**
-	 * Enqueues the cascading dropdown script where address fields appear.
+	 * Shows Bangla names in formatted addresses when the store asks for them.
+	 * The stored address stays in English.
+	 *
+	 * @since 1.1.0
+	 * @param array $replacements Address placeholders.
+	 * @param array $args         Address parts.
+	 * @return array
+	 */
+	public function localise_formatted_address( $replacements, $args ) {
+		$language = get_option( 'bdaf_address_language', 'en' );
+
+		if ( ! in_array( $language, array( 'bn', 'both' ), true ) || empty( $args['country'] ) || 'BD' !== $args['country'] || empty( $args['state'] ) ) {
+			return $replacements;
+		}
+
+		$code      = $args['state'];
+		$districts = BDAF_Data::districts();
+
+		if ( ! isset( $districts[ $code ] ) ) {
+			return $replacements;
+		}
+
+		$label = BDAF_Data::label( $districts[ $code ][0], $districts[ $code ][1], $language );
+
+		$replacements['{state}']       = $label;
+		$replacements['{state_upper}'] = $label;
+
+		$thana = BDAF_Data::canonical( $code, isset( $args['city'] ) ? $args['city'] : '' );
+
+		if ( '' !== $thana ) {
+			$all   = BDAF_Data::all_thanas();
+			$label = BDAF_Data::label( $thana, $all[ $code ][ $thana ], $language );
+
+			$replacements['{city}']       = $label;
+			$replacements['{city_upper}'] = $label;
+		}
+
+		return $replacements;
+	}
+
+	/**
+	 * Enqueues the dropdown script on pages with classic address forms.
 	 *
 	 * @since 1.0.0
 	 * @return void
 	 */
 	public function enqueue_assets() {
-		if ( ! is_checkout() && ! is_wc_endpoint_url( 'edit-address' ) && ! $this->cart_has_calculator() ) {
+		$is_checkout = is_checkout() && ! is_order_received_page() && ! is_checkout_pay_page() && ! has_block( 'woocommerce/checkout' );
+		$is_cart     = is_cart() && 'yes' === get_option( 'woocommerce_enable_shipping_calc' ) && ! has_block( 'woocommerce/cart' );
+
+		if ( ! $is_checkout && ! $is_cart && ! is_wc_endpoint_url( 'edit-address' ) ) {
 			return;
 		}
 
-		$places = $this->get_places();
-
-		if ( empty( $places ) ) {
-			return;
-		}
-
-		$allowed = $this->get_allowed_countries();
-
-		/*
-		 * Stores selling to a single country commonly hide the country field.
-		 * The script falls back to this value when it cannot read one.
-		 */
-		$default_country = ( 1 === count( $allowed ) ) ? key( $allowed ) : '';
-
-		wp_enqueue_script(
-			'bdaf-thana-select',
-			plugins_url( 'assets/js/thana-select.js', BDAF_PLUGIN_FILE ),
-			array( 'jquery', 'woocommerce' ),
+		wp_register_script(
+			'bdaf-core',
+			plugins_url( 'assets/js/core.js', BDAF_PLUGIN_FILE ),
+			array(),
 			BDAF_VERSION,
 			true
 		);
 
-		wp_localize_script(
+		wp_enqueue_script(
 			'bdaf-thana-select',
-			'bdafParams',
-			array(
-				'places'          => $places,
-				'defaultCountry'  => $default_country,
-				'i18nSelectThana' => $this->thana_placeholder(),
-				'i18nSelectFirst' => $this->thana_prompt(),
-			)
+			plugins_url( 'assets/js/thana-select.js', BDAF_PLUGIN_FILE ),
+			array( 'jquery', 'woocommerce', 'bdaf-core' ),
+			BDAF_VERSION,
+			true
 		);
-	}
 
-	/**
-	 * Whether the cart page is showing the shipping calculator.
-	 *
-	 * @since 1.0.0
-	 * @return bool
-	 */
-	private function cart_has_calculator() {
-		return is_cart() && 'yes' === get_option( 'woocommerce_enable_shipping_calc' );
-	}
-
-	/**
-	 * Returns the plugin directory path with a trailing slash.
-	 *
-	 * @since 1.0.0
-	 * @return string
-	 */
-	private function get_path() {
-		return plugin_dir_path( BDAF_PLUGIN_FILE );
+		wp_localize_script( 'bdaf-thana-select', 'bdafParams', array( 'data' => BDAF_Data::script_data() ) );
 	}
 }

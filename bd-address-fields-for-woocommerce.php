@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       BD Address Fields for WooCommerce
- * Plugin URI:        https://github.com/mdshofiullah
- * Description:       Replaces the WooCommerce checkout city field with a cascading Thana/Upazila dropdown for Bangladesh, linked to the District field. Includes all 64 districts and 620 thanas and upazilas, with metropolitan thanas for Dhaka, Chattogram, Khulna, Rajshahi, Sylhet, Gazipur, Narayanganj, Barishal and Rangpur.
- * Version:           1.0.0
+ * Plugin Name:       BD Address Fields for WooCommerce – District, Thana & Upazila Dropdown
+ * Plugin URI:        https://github.com/mdshofiullah/bd-address-fields-for-woocommerce
+ * Description:       District and Thana/Upazila dropdowns for WooCommerce in Bangladesh, in Bangla and English. Works on the classic and block checkout, with location control, delivery charge by thana, and order tools.
+ * Version:           1.1.0
  * Author:            MD. SHOFIULLAH
  * Author URI:        https://github.com/mdshofiullah
  * Text Domain:       bd-address-fields-for-woocommerce
@@ -11,8 +11,8 @@
  * Requires at least: 6.5
  * Requires PHP:      7.2
  * Requires Plugins:  woocommerce
- * WC requires at least: 5.0
- * WC tested up to:   11.1
+ * WC requires at least: 8.3
+ * WC tested up to:   11.4
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  *
@@ -37,8 +37,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BDAF_VERSION', '1.0.0' );
+define( 'BDAF_VERSION', '1.1.0' );
 define( 'BDAF_PLUGIN_FILE', __FILE__ );
+define( 'BDAF_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
 /**
  * Declares support for the WooCommerce feature flags this plugin is
@@ -87,8 +88,67 @@ function bdaf_init() {
 		return;
 	}
 
-	require_once plugin_dir_path( BDAF_PLUGIN_FILE ) . 'includes/class-bdaf-address-fields.php';
+	require_once BDAF_PLUGIN_DIR . 'includes/class-bdaf-data.php';
+	require_once BDAF_PLUGIN_DIR . 'includes/class-bdaf-address-fields.php';
+	require_once BDAF_PLUGIN_DIR . 'includes/class-bdaf-validation.php';
+	require_once BDAF_PLUGIN_DIR . 'includes/class-bdaf-blocks.php';
 
 	$GLOBALS['bdaf_address_fields'] = new BDAF_Address_Fields();
+
+	new BDAF_Validation();
+	new BDAF_Blocks();
+
+	if ( is_admin() ) {
+		require_once BDAF_PLUGIN_DIR . 'includes/class-bdaf-admin.php';
+
+		new BDAF_Admin();
+	}
 }
 add_action( 'plugins_loaded', 'bdaf_init' );
+
+/**
+ * Loads the area rate shipping method.
+ *
+ * @since 1.1.0
+ * @return void
+ */
+function bdaf_load_shipping_method() {
+	if ( class_exists( 'BDAF_Data' ) ) {
+		require_once BDAF_PLUGIN_DIR . 'includes/class-bdaf-area-rate.php';
+	}
+}
+add_action( 'woocommerce_shipping_init', 'bdaf_load_shipping_method' );
+
+/**
+ * Registers the area rate shipping method.
+ *
+ * @since 1.1.0
+ * @param array $methods Shipping method class names.
+ * @return array
+ */
+function bdaf_register_shipping_method( $methods ) {
+	if ( class_exists( 'BDAF_Data' ) ) {
+		$methods['bdaf_area_rate'] = 'BDAF_Area_Rate';
+	}
+
+	return $methods;
+}
+add_filter( 'woocommerce_shipping_methods', 'bdaf_register_shipping_method' );
+
+/**
+ * Adds a Settings link on the Plugins screen.
+ *
+ * @since 1.1.0
+ * @param array $links Action links.
+ * @return array
+ */
+function bdaf_action_links( $links ) {
+	$settings = sprintf(
+		'<a href="%s">%s</a>',
+		esc_url( admin_url( 'admin.php?page=wc-settings&tab=bdaf' ) ),
+		esc_html__( 'Settings', 'bd-address-fields-for-woocommerce' )
+	);
+
+	return array_merge( array( 'settings' => $settings ), $links );
+}
+add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'bdaf_action_links' );

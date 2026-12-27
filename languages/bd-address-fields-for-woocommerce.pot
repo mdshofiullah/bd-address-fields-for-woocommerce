@@ -1,0 +1,354 @@
+# Copyright (C) 2026 MD. SHOFIULLAH
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-27T11:11:00+00:00\n"
+"Project-Id-Version: BD Address Fields for WooCommerce – District, Thana & Upazila Dropdown 1.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bd-address-fields-for-woocommerce\n"
+"X-Domain: bd-address-fields-for-woocommerce\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: bd-address-fields-for-woocommerce.php:3
+msgid "BD Address Fields for WooCommerce – District, Thana & Upazila Dropdown"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: bd-address-fields-for-woocommerce.php:4
+msgid "https://github.com/mdshofiullah/bd-address-fields-for-woocommerce"
+msgstr ""
+
+#. Description of the plugin
+#: bd-address-fields-for-woocommerce.php:5
+msgid "District and Thana/Upazila dropdowns for WooCommerce in Bangladesh, in Bangla and English. Works on the classic and block checkout, with location control, delivery charge by thana, and order tools."
+msgstr ""
+
+#. Author of the plugin
+#: bd-address-fields-for-woocommerce.php:7
+msgid "MD. SHOFIULLAH"
+msgstr ""
+
+#. Author URI of the plugin
+#: bd-address-fields-for-woocommerce.php:8
+msgid "https://github.com/mdshofiullah"
+msgstr ""
+
+#: bd-address-fields-for-woocommerce.php:74
+msgid "BD Address Fields for WooCommerce requires WooCommerce to be installed and active."
+msgstr ""
+
+#: bd-address-fields-for-woocommerce.php:149
+msgid "Settings"
+msgstr ""
+
+#. translators: 1: number switched on, 2: total.
+#: includes/class-bdaf-admin.php:139
+#, php-format
+msgid "%1$s of %2$s on"
+msgstr ""
+
+#: includes/class-bdaf-admin.php:140
+msgid "Deliver to this district"
+msgstr ""
+
+#: includes/class-bdaf-admin.php:141
+msgid "Turn all on"
+msgstr ""
+
+#: includes/class-bdaf-admin.php:142
+msgid "Turn all off"
+msgstr ""
+
+#: includes/class-bdaf-admin.php:143
+msgid "Added by you"
+msgstr ""
+
+#: includes/class-bdaf-admin.php:144
+msgid "Remove"
+msgstr ""
+
+#: includes/class-bdaf-admin.php:145
+msgid "Name in English"
+msgstr ""
+
+#: includes/class-bdaf-admin.php:146
+msgid "Name in Bangla (optional)"
+msgstr ""
+
+#: includes/class-bdaf-admin.php:147
+msgid "Add area"
+msgstr ""
+
+#: includes/class-bdaf-admin.php:148
+msgid "That name is already in this district."
+msgstr ""
+
+#: includes/class-bdaf-admin.php:149
+msgid "Search districts"
+msgstr ""
+
+#: includes/class-bdaf-admin.php:150
+msgid "No district matches your search."
+msgstr ""
+
+#: includes/class-bdaf-admin.php:184
+msgid "Filter by district"
+msgstr ""
+
+#: includes/class-bdaf-admin.php:185
+msgid "All districts"
+msgstr ""
+
+#: includes/class-bdaf-area-rate.php:34
+msgid "BD area rate"
+msgstr ""
+
+#: includes/class-bdaf-area-rate.php:35
+msgid "One delivery charge for the zone, with different charges for the districts or thanas you list."
+msgstr ""
+
+#: includes/class-bdaf-area-rate.php:40
+msgid "Name"
+msgstr ""
+
+#: includes/class-bdaf-area-rate.php:42
+msgid "Home delivery"
+msgstr ""
+
+#: includes/class-bdaf-area-rate.php:45
+msgid "Tax status"
+msgstr ""
+
+#: includes/class-bdaf-area-rate.php:49
+msgid "None"
+msgstr ""
+
+#: includes/class-bdaf-area-rate.php:50
+msgid "Taxable"
+msgstr ""
+
+#: includes/class-bdaf-area-rate.php:54
+msgid "Default charge"
+msgstr ""
+
+#: includes/class-bdaf-area-rate.php:61
+msgid "Charges for specific areas"
+msgstr ""
+
+#: includes/class-bdaf-area-rate.php:66
+msgid "One area per line, for example \"Dhaka = 60\" or \"Dhaka > Savar = 100\". A thana charge wins over its district charge."
+msgstr ""
+
+#: includes/class-bdaf-area-rate.php:70
+msgid "Free delivery from"
+msgstr ""
+
+#: includes/class-bdaf-area-rate.php:74
+msgid "Order amount after discounts. Leave empty to always charge."
+msgstr ""
+
+#: includes/class-bdaf-area-rate.php:104
+msgid "Please enter the charge as a number."
+msgstr ""
+
+#. translators: %d: line number.
+#: includes/class-bdaf-area-rate.php:184
+#, php-format
+msgid "Line %d of the area charges was not understood. Check the spelling and follow the example under the box."
+msgstr ""
+
+#: includes/class-bdaf-data.php:280
+msgid "District"
+msgstr ""
+
+#: includes/class-bdaf-data.php:282
+#: includes/class-bdaf-settings-page.php:97
+msgid "Thana / Upazila"
+msgstr ""
+
+#: includes/class-bdaf-data.php:284
+msgid "Please select district"
+msgstr ""
+
+#: includes/class-bdaf-data.php:286
+msgid "Please select district first"
+msgstr ""
+
+#: includes/class-bdaf-data.php:288
+msgid "Please select thana"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:25
+msgid "BD Address"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:38
+msgid "General"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:39
+#: includes/class-bdaf-settings-page.php:196
+msgid "Locations"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:52
+msgid "Language and labels"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:57
+msgid "Dropdown language"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:58
+msgid "Customers can search in Bangla or English, whichever you show."
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:64
+msgid "Same as the site language"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:65
+msgid "English: Dhaka"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:66
+msgid "Bangla: ঢাকা"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:67
+msgid "Both: Dhaka (ঢাকা)"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:72
+msgid "Language in orders and emails"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:73
+msgid "Changes how addresses are shown. They are always stored in English, so courier plugins and exports keep working."
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:79
+msgid "As stored"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:80
+msgid "Bangla"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:81
+msgid "English and Bangla"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:86
+msgid "District label"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:90
+msgid "District / জেলা"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:93
+msgid "Thana label"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:98
+msgid "Leave a label empty to use the default for the chosen language."
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:105
+msgid "Checkout form"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:106
+msgid "These settings apply to Bangladeshi addresses. Other countries keep the standard WooCommerce form."
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:111
+msgid "Field order"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:112
+msgid "Classic checkout and My Account. The block checkout sets its own order."
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:118
+msgid "District and thana, then street address"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:119
+msgid "Street address, then district and thana"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:123
+msgid "Block checkout"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:124
+msgid "Show the thana dropdown in the Checkout block"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:130
+msgid "Postcode"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:131
+msgid "Hide the postcode field"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:137
+msgid "Preselected district"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:138
+msgid "Start with no district, instead of guessing from the shop address or visitor location"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:144
+msgid "Delivery charge"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:145
+msgid "Update the total as soon as the customer picks a district or thana (classic checkout)"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:155
+msgid "Order checks"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:160
+msgid "Thana"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:161
+msgid "Only accept orders with a thana from the list"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:167
+msgid "Phone number"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:168
+msgid "Only accept Bangladeshi mobile numbers (01XXXXXXXXX)"
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:197
+msgid "Choose where you deliver. Pick a district, then switch its thanas on or off, or add areas of your own."
+msgstr ""
+
+#: includes/class-bdaf-settings-page.php:198
+msgid "This screen needs JavaScript."
+msgstr ""
+
+#: includes/class-bdaf-validation.php:198
+msgid "Please select your thana / upazila from the list."
+msgstr ""
+
+#: includes/class-bdaf-validation.php:205
+msgid "Please enter a valid 11-digit Bangladeshi mobile number, for example 01712345678."
+msgstr ""

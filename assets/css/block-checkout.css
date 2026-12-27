@@ -1,0 +1,11 @@
+/* The dropdown stands in for the city input. The input's error text stays visible. */
+.bdaf-block-thana + .wc-block-components-text-input > input,
+.bdaf-block-thana + .wc-block-components-text-input > label {
+	display: none;
+}
+
+.wc-block-components-address-form .bdaf-block-thana + .wc-block-components-text-input {
+	flex: 1 0 100%;
+	margin-top: 0;
+	min-height: 0;
+}

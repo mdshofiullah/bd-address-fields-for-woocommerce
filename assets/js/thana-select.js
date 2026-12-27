@@ -1,257 +1,204 @@
 /**
- * Cascading district to thana/upazila dropdowns.
+ * District and thana dropdowns on the classic checkout, My Account and the
+ * cart shipping calculator.
  *
  * @package BD_Address_Fields
  * @since   1.0.0
  */
 
-/* global jQuery, bdafParams, wc_country_select_params */
+/* global jQuery, bdafParams, bdafCore, wc_country_select_params */
 ( function ( $ ) {
 	'use strict';
 
-	if ( typeof bdafParams === 'undefined' || ! bdafParams.places ) {
+	if ( 'undefined' === typeof bdafParams || 'undefined' === typeof bdafCore ) {
 		return;
 	}
 
-	var places    = bdafParams.places;
-	var isSyncing = false;
+	var data       = bdafParams.data;
+	var core       = bdafCore( data );
+	var prefixes   = [ 'billing_', 'shipping_', 'calc_shipping_' ];
+	var saved      = {};
+	var isSyncing  = false;
+	var totalTimer = null;
 
 	/**
-	 * Builds the select2 localisation strings supplied by WooCommerce.
+	 * Applies the searchable dropdown to a select.
 	 *
-	 * @return {Object} Format strings, or an empty object when unavailable.
-	 */
-	function select2Strings() {
-		if ( typeof wc_country_select_params === 'undefined' ) {
-			return {};
-		}
-
-		return {
-			formatNoMatches: function () {
-				return wc_country_select_params.i18n_no_matches;
-			},
-			formatSearching: function () {
-				return wc_country_select_params.i18n_searching;
-			},
-			formatAjaxError: function () {
-				return wc_country_select_params.i18n_ajax_error;
-			}
-		};
-	}
-
-	/**
-	 * Applies select2 to visible thana dropdowns.
-	 *
+	 * @param {jQuery}   $select  Select element.
+	 * @param {Function} isMatch  Receives the search term and option value.
+	 * @param {string}   prompt   Placeholder.
 	 * @return {void}
 	 */
-	function enhanceSelects() {
-		if ( ! $().select2 ) {
+	function enhance( $select, isMatch, prompt ) {
+		if ( ! $.fn.selectWoo || ! $select.is( 'select:visible, .select2-hidden-accessible' ) ) {
 			return;
 		}
 
-		$( 'select.city_select:visible' ).each( function () {
-			$( this ).select2( $.extend(
-				{ placeholderOption: 'first', width: '100%' },
-				select2Strings()
-			) );
+		var text = 'undefined' === typeof wc_country_select_params ? {} : wc_country_select_params;
+
+		$select.selectWoo( {
+			width: '100%',
+			placeholder: prompt,
+			language: {
+				noResults: function () {
+					return text.i18n_no_matches || '';
+				},
+				searching: function () {
+					return text.i18n_searching || '';
+				}
+			},
+			matcher: function ( params, option ) {
+				var term = $.trim( params.term || '' );
+
+				if ( ! term ) {
+					return option;
+				}
+
+				// Placeholder rows have no value and never match a search.
+				if ( ! option.id ) {
+					return null;
+				}
+
+				return isMatch( term, option.id ) || -1 !== core.normalise( option.text ).indexOf( core.normalise( term ) ) ? option : null;
+			}
 		} );
 	}
 
 	/**
-	 * Assigns a value, emitting change only when it actually differs.
+	 * Swaps an element for another tag while keeping its name, id and
+	 * accessibility attributes, so other scripts still find it.
 	 *
-	 * WooCommerce schedules an AJAX checkout refresh on every change event, so
-	 * emitting one unconditionally during a resync would trigger an endless
-	 * update loop.
-	 *
-	 * @param {jQuery} $field Target field.
-	 * @param {string} value  Value to assign.
-	 * @return {void}
+	 * @param {jQuery} $field Field.
+	 * @param {string} tag    select or input.
+	 * @return {jQuery} New element.
 	 */
-	function setValue( $field, value ) {
-		var previous = $field.val();
+	function swap( $field, tag ) {
+		var $new = $( document.createElement( tag ) );
 
-		$field.val( value );
+		$.each( [ 'name', 'id', 'autocomplete', 'aria-required', 'aria-describedby' ], function ( index, name ) {
+			if ( undefined !== $field.attr( name ) ) {
+				$new.attr( name, $field.attr( name ) );
+			}
+		} );
 
-		if ( previous !== value ) {
-			$field.trigger( 'change' );
-		}
-	}
-
-	/**
-	 * Converts a dropdown back into a free text input.
-	 *
-	 * @param {jQuery} $field Target field.
-	 * @return {void}
-	 */
-	function toTextInput( $field ) {
-		if ( $field.is( 'input' ) ) {
-			$field.prop( 'disabled', false );
-
-			return;
-		}
-
-		var name        = $field.attr( 'name' );
-		var id          = $field.attr( 'id' );
-		var placeholder = $field.attr( 'placeholder' ) || '';
-
-		$field.parent().find( '.select2-container' ).remove();
-		$field.replaceWith(
-			$( '<input>', {
-				type: 'text',
-				'class': 'input-text',
-				name: name,
-				id: id,
-				placeholder: placeholder
-			} )
-		);
-	}
-
-	/**
-	 * Populates a thana dropdown for the supplied list.
-	 *
-	 * @param {jQuery} $field Target field.
-	 * @param {Array}  list   Thana names.
-	 * @return {void}
-	 */
-	function toDropdown( $field, list ) {
-		if ( ! $field.length ) {
-			return;
-		}
-
-		var previous = $field.val();
-
-		if ( $field.is( 'input' ) ) {
-			var id          = $field.attr( 'id' );
-			var placeholder = $field.attr( 'placeholder' ) || '';
-
-			$field.replaceWith(
-				$( '<select>', {
-					name: $field.attr( 'name' ),
-					id: id,
-					'class': 'city_select',
-					'data-placeholder': placeholder
-				} )
-			);
-
-			$field = $( '#' + id );
+		if ( 'input' === tag ) {
+			$new.attr( 'type', 'text' ).addClass( 'input-text' );
 		} else {
-			$field.prop( 'disabled', false );
+			$new.addClass( 'select bdaf-thana' );
 		}
 
-		var names  = list || [];
-		var prompt = names.length ? bdafParams.i18nSelectThana : bdafParams.i18nSelectFirst;
-
-		/*
-		 * Nothing is preselected. A previous choice is restored only when it
-		 * still exists in the new district, so the customer always makes the
-		 * selection deliberately.
-		 */
-		var target = ( previous && -1 !== $.inArray( previous, names ) ) ? previous : '';
-
-		var $options = $( document.createDocumentFragment() );
-
-		$options.append( $( '<option>', { value: '', text: prompt } ) );
-
-		$field.attr( 'data-placeholder', prompt );
-
-		for ( var i = 0; i < names.length; i++ ) {
-			$options.append( $( '<option>', { value: names[ i ], text: names[ i ] } ) );
+		if ( $field.hasClass( 'select2-hidden-accessible' ) ) {
+			$field.selectWoo( 'destroy' );
 		}
 
-		$field.empty().append( $options );
+		$field.replaceWith( $new );
 
-		setValue( $field, target );
-
-		enhanceSelects();
+		return $new;
 	}
 
 	/**
-	 * Returns the field id prefix that a district select belongs to.
+	 * Country a set of fields is showing.
 	 *
-	 * Field ids are unique, so pairing the district with its thana and country
-	 * fields by prefix works on any theme. Walking up the DOM does not: themes
-	 * that wrap each field in its own container leave the thana field outside
-	 * the district field's ancestors, and the update is silently skipped.
-	 *
-	 * @param {jQuery} $district District select.
-	 * @return {string} Field prefix.
+	 * @param {string} prefix Field prefix.
+	 * @return {string} Country code.
 	 */
-	function prefixFor( $district ) {
-		var id = $district.attr( 'id' ) || '';
-
-		if ( 0 === id.indexOf( 'calc_shipping' ) ) {
-			return 'calc_shipping_';
-		}
-
-		if ( 0 === id.indexOf( 'shipping' ) ) {
-			return 'shipping_';
-		}
-
-		return 'billing_';
+	function countryOf( prefix ) {
+		return $( '#' + prefix + 'country' ).val() || data.defaultCountry;
 	}
 
 	/**
-	 * Rebuilds the thana field belonging to a district select.
+	 * Remembers the thana the page loaded with.
 	 *
-	 * @param {jQuery} $district District select.
+	 * @param {string} prefix Field prefix.
 	 * @return {void}
 	 */
-	function refresh( $district ) {
-		if ( ! $district.length ) {
+	function remember( prefix ) {
+		var $thana = $( '#' + prefix + 'city' );
+
+		if ( saved[ prefix ] || ! $thana.length ) {
 			return;
 		}
 
-		var prefix   = prefixFor( $district );
-		var $thana   = $( '#' + prefix + 'city' );
-		var $country = $( '#' + prefix + 'country' );
+		saved[ prefix ] = {
+			district: $( '#' + prefix + 'state' ).val() || '',
+			value: $thana.attr( 'data-bdaf-saved' ) || $thana.val() || ''
+		};
+	}
+
+	/**
+	 * Rebuilds the thana field for the current district.
+	 *
+	 * @param {string} prefix Field prefix.
+	 * @return {void}
+	 */
+	function refresh( prefix ) {
+		var $district = $( '#' + prefix + 'state' );
+		var $thana    = $( '#' + prefix + 'city' );
 
 		if ( ! $thana.length ) {
 			return;
 		}
 
-		// Stores that sell to a single country often hide the country field.
-		var country = $country.length ? $country.val() : '';
-
-		if ( ! country ) {
-			country = bdafParams.defaultCountry || '';
-		}
-
-		var district = $district.val();
-
-		if ( ! places[ country ] ) {
-			toTextInput( $thana );
+		if ( data.country !== countryOf( prefix ) ) {
+			if ( $thana.is( 'select.bdaf-thana' ) ) {
+				swap( $thana, 'input' );
+			}
 
 			return;
 		}
 
-		if ( places[ country ] instanceof Array ) {
-			toDropdown( $thana, places[ country ] );
+		remember( prefix );
 
-			return;
+		var district = $district.val() || '';
+		var list     = core.thanas( district );
+		var before   = $thana.val() || '';
+		var current  = before || ( saved[ prefix ].district === district ? saved[ prefix ].value : '' );
+		var target   = core.canonical( district, current );
+		var prompt   = list.length ? data.i18n.selectThana : data.i18n.selectFirst;
+		var options  = [ new Option( prompt, '' ) ];
+
+		$.each( list, function ( index, names ) {
+			options.push( new Option( core.label( names ), names[ 0 ] ) );
+		} );
+
+		/*
+		 * A saved thana that is not in the list stays available in its own
+		 * district, so a returning customer does not lose the address.
+		 */
+		if ( ! target && current && data.keepUnknown && saved[ prefix ].value === current && saved[ prefix ].district === district ) {
+			options.push( new Option( current, current ) );
+			target = current;
 		}
 
-		if ( ! district ) {
-			toDropdown( $thana, [] );
-
-			return;
+		if ( ! $thana.is( 'select' ) ) {
+			$thana = swap( $thana, 'select' );
 		}
 
-		if ( places[ country ][ district ] ) {
-			toDropdown( $thana, places[ country ][ district ] );
+		$thana.addClass( 'bdaf-thana' ).prop( 'disabled', false ).empty().append( options ).val( target );
 
-			return;
+		// The attribute printed by the server wins over the option passed below.
+		$thana.attr( 'data-placeholder', prompt ).data( 'placeholder', prompt );
+
+		// Emitting change only on a real difference avoids a refresh loop.
+		if ( before !== target ) {
+			$thana.trigger( 'change' );
 		}
 
-		toTextInput( $thana );
+		enhance( $thana, function ( term, value ) {
+			return core.matches( term, district, value );
+		}, prompt );
+
+		if ( $district.is( 'select' ) ) {
+			$district.find( 'option[value=""]' ).text( data.i18n.selectDistrict );
+
+			enhance( $district, function ( term, value ) {
+				return core.matches( term, value );
+			}, data.i18n.selectDistrict );
+		}
 	}
 
 	/**
-	 * Resyncs every district and thana pair on the page.
-	 *
-	 * Rebuilds fields directly rather than emitting a change event on the
-	 * district select, which WooCommerce would answer with another checkout
-	 * refresh.
+	 * Rebuilds every address form on the page.
 	 *
 	 * @return {void}
 	 */
@@ -263,34 +210,54 @@
 		isSyncing = true;
 
 		try {
-			$( '#billing_state, #shipping_state, #calc_shipping_state' ).each( function () {
-				refresh( $( this ) );
+			$.each( prefixes, function ( index, prefix ) {
+				refresh( prefix );
 			} );
 		} finally {
 			isSyncing = false;
 		}
 	}
 
-	// Bound by id as well as class, because some themes drop the state_select
-	// class when they rebuild the checkout markup.
-	$( document.body ).on(
-		'change',
-		'select.state_select, #billing_state, #shipping_state, #calc_shipping_state',
-		function () {
-			refresh( $( this ) );
+	/**
+	 * Updates the order total as soon as the area is known. WooCommerce would
+	 * otherwise wait until every required address field is filled.
+	 *
+	 * @return {void}
+	 */
+	function updateTotals() {
+		if ( ! data.instantTotals || isSyncing || ! $( 'form.checkout' ).length ) {
+			return;
 		}
-	);
 
-	$( document.body ).on( 'country_to_state_changed', refreshAll );
+		clearTimeout( totalTimer );
 
-	$( function () {
-		refreshAll();
+		totalTimer = setTimeout( function () {
+			$( document.body ).trigger( 'update_checkout' );
+		}, 200 );
+	}
 
-		if ( $( '.cart-collaterals' ).length && $( '#calc_shipping_state' ).length && window.MutationObserver ) {
-			new window.MutationObserver( refreshAll ).observe(
-				document.querySelector( '.cart-collaterals' ),
-				{ childList: true }
-			);
+	$( document.body ).on( 'change', '#billing_state, #shipping_state, #calc_shipping_state', function () {
+		var prefix = this.id.replace( /state$/, '' );
+
+		if ( data.country === countryOf( prefix ) ) {
+			refresh( prefix );
+			updateTotals();
 		}
 	} );
+
+	$( document.body ).on( 'change', '#billing_city, #shipping_city', function () {
+		if ( data.country === countryOf( this.id.replace( /city$/, '' ) ) ) {
+			updateTotals();
+		}
+	} );
+
+	// WooCommerce rebuilds the district field on these events.
+	$( document.body ).on( 'country_to_state_changed updated_wc_div updated_shipping_method', refreshAll );
+
+	// Hidden fields can only be enhanced once they are shown.
+	$( document.body ).on( 'click change', '#ship-to-different-address input, .shipping-calculator-button', function () {
+		setTimeout( refreshAll, 450 );
+	} );
+
+	$( refreshAll );
 }( jQuery ) );

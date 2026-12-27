@@ -1,0 +1,136 @@
+#bdaf-locations {
+	display: grid;
+	grid-template-columns: 280px minmax(0, 1fr);
+	max-width: 1100px;
+	margin: 16px 0;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+}
+
+#bdaf-locations .bdaf-side {
+	border-inline-end: 1px solid #dcdcde;
+	padding: 12px;
+}
+
+#bdaf-locations .bdaf-search {
+	width: 100%;
+	margin: 0 0 8px;
+}
+
+#bdaf-locations .bdaf-districts {
+	margin: 0;
+	max-height: 520px;
+	overflow-y: auto;
+}
+
+#bdaf-locations .bdaf-districts li {
+	margin: 0;
+}
+
+#bdaf-locations .bdaf-districts button {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	width: 100%;
+	padding: 8px;
+	border: 0;
+	border-radius: 3px;
+	background: none;
+	text-align: start;
+	cursor: pointer;
+}
+
+#bdaf-locations .bdaf-districts button:hover {
+	background: #f0f0f1;
+}
+
+#bdaf-locations .bdaf-districts button[aria-pressed="true"] {
+	background: #e5f3ec;
+	color: #00553a;
+	font-weight: 600;
+}
+
+#bdaf-locations .bdaf-districts .is-off .bdaf-name {
+	color: #646970;
+	text-decoration: line-through;
+}
+
+#bdaf-locations .bdaf-count {
+	color: #646970;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+#bdaf-locations [lang="bn"]:not(input) {
+	color: #50575e;
+	font-weight: 400;
+}
+
+#bdaf-locations .bdaf-panel {
+	padding: 16px 20px;
+}
+
+#bdaf-locations .bdaf-panel-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 20px;
+	margin-bottom: 16px;
+}
+
+#bdaf-locations .bdaf-panel-head h3 {
+	margin: 0;
+	font-size: 18px;
+}
+
+#bdaf-locations .bdaf-bulk {
+	display: flex;
+	gap: 8px;
+	margin-inline-start: auto;
+}
+
+#bdaf-locations .bdaf-thanas {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+	gap: 8px 16px;
+}
+
+#bdaf-locations .bdaf-thanas.is-off {
+	opacity: 0.55;
+}
+
+#bdaf-locations .bdaf-own {
+	display: block;
+	margin-inline-start: 25px;
+	color: #646970;
+}
+
+#bdaf-locations .bdaf-add {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 20px;
+	padding-top: 16px;
+	border-top: 1px solid #dcdcde;
+}
+
+#bdaf-locations .bdaf-error {
+	color: #b32d2e;
+}
+
+@media (max-width: 782px) {
+	#bdaf-locations {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	#bdaf-locations .bdaf-side {
+		border-inline-end: 0;
+		border-bottom: 1px solid #dcdcde;
+	}
+
+	#bdaf-locations .bdaf-districts {
+		max-height: 220px;
+	}
+}
